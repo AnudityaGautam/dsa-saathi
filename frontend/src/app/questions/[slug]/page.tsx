@@ -338,6 +338,18 @@ function WorkspaceContent() {
                   </div>
                 </div>
 
+                <div className="p-3 rounded-lg bg-violet-500/10 border border-violet-500/25 flex items-center justify-between gap-3">
+                  <div className="text-xs text-zinc-200">
+                    <span className="font-semibold text-violet-300">Stuck or new to this topic?</span> Learn the analogy, pattern clues &amp; dry run before coding.
+                  </div>
+                  <button
+                    onClick={() => setLeftTab("understand")}
+                    className="px-3 py-1.5 rounded-md bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold shrink-0 cursor-pointer"
+                  >
+                    Understand Mode →
+                  </button>
+                </div>
+
                 <p className="text-zinc-300 leading-relaxed whitespace-pre-line">{question.problem_statement}</p>
 
                 <div className="space-y-3">
