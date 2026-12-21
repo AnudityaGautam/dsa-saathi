@@ -9,7 +9,12 @@ from app.models.user import User
 from app.models.question import Question, TestCase
 from app.models.learning import Bookmark, CodeDraft, ExecutionResult, Note, Submission, UserProgress
 from app.services.executor_service import execute_code_batch
-from app.services.learning_service import record_daily_activity, schedule_spaced_revision, update_topic_mastery
+from app.services.learning_service import (
+    evaluate_and_award_achievements,
+    record_daily_activity,
+    schedule_spaced_revision,
+    update_topic_mastery,
+)
 
 router = APIRouter(tags=["submissions"])
 
@@ -154,6 +159,7 @@ async def submit_code(
         minutes_delta=5,
     )
 
+    newly_earned = evaluate_and_award_achievements(db, user.id) if accepted else []
     db.commit()
     return {
         "submission_id": sub.id,
@@ -163,6 +169,7 @@ async def submit_code(
         "runtime_ms": exec_out.get("runtime_ms", 0.0),
         "stderr": exec_out.get("stderr", ""),
         "results": exec_out.get("results", []),
+        "newly_earned_achievements": newly_earned,
     }
 
 @router.get("/drafts/{question_id}")

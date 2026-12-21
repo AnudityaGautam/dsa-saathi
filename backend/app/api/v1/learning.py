@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.api.deps import get_current_user
-from app.models.user import DailyActivity, User, UserProfile
+from app.models.user import Achievement, DailyActivity, User, UserAchievement, UserProfile
 from app.models.question import Question, Topic
 from app.models.learning import (
     Bookmark,
@@ -186,6 +186,37 @@ def get_dashboard(user: User = Depends(get_current_user), db: Session = Depends(
                 }
             )
 
+    all_ach = db.query(Achievement).order_by(Achievement.id.asc()).all()
+    earned_map = {
+        ua.achievement_id: ua.earned_at.isoformat()
+        for ua in db.query(UserAchievement).filter(UserAchievement.user_id == user.id).all()
+    }
+    hard_total_solved = diff_solved["hard"] + diff_solved["very_hard"]
+    longest_streak = profile.longest_streak if profile else 0
+    achievements_list = []
+    for ach in all_ach:
+        crit = ach.criteria or {}
+        metric = crit.get("metric", "total_solved")
+        target = int(crit.get("target", 1))
+        current_val = {
+            "total_solved": total_solved,
+            "independent_solved": independent_solves,
+            "longest_streak": longest_streak,
+            "hard_solved": hard_total_solved,
+        }.get(metric, 0)
+        achievements_list.append(
+            {
+                "slug": ach.slug,
+                "title": ach.title,
+                "description": ach.description,
+                "icon": ach.icon,
+                "earned": ach.id in earned_map,
+                "earned_at": earned_map.get(ach.id),
+                "progress": min(current_val, target),
+                "target": target,
+            }
+        )
+
     return {
         "stats": {
             "total_questions": len(questions),
@@ -219,6 +250,7 @@ def get_dashboard(user: User = Depends(get_current_user), db: Session = Depends(
             for a in activities
         ],
         "recent_questions": recent_questions,
+        "achievements": achievements_list,
     }
 
 @router.get("/revision")

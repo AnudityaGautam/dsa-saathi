@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Award, CheckCircle2, Flame, RefreshCw, Target } from "lucide-react";
+import { Award, CheckCircle2, Crown, Flame, Lock, RefreshCw, Sparkles, Target, Trophy, Zap } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
@@ -29,6 +29,16 @@ interface DashboardData {
     breakdown: Record<string, { score: number; max: number }>;
   };
   recent_questions: Array<{ id: number; slug: string; title: string; difficulty: string; status: string }>;
+  achievements?: Array<{
+    slug: string;
+    title: string;
+    description: string;
+    icon: string;
+    earned: boolean;
+    earned_at: string | null;
+    progress: number;
+    target: number;
+  }>;
 }
 
 export default function DashboardPage() {
@@ -132,6 +142,62 @@ export default function DashboardPage() {
               </div>
             ))}
           </div>
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-zinc-800 bg-[#101018] p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-semibold text-white text-sm flex items-center gap-2">
+            <Trophy className="w-4 h-4 text-[#FFA116]" />
+            <span>Milestone Badges &amp; Achievements</span>
+          </h2>
+          <span className="text-xs text-zinc-400">
+            {(data.achievements || []).filter((a) => a.earned).length} / {(data.achievements || []).length} Unlocked
+          </span>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          {(data.achievements || []).map((ach) => {
+            const pct = Math.min(100, Math.round((ach.progress / Math.max(1, ach.target)) * 100));
+            const Icon =
+              ach.icon === "crown" ? Crown : ach.icon === "trophy" ? Trophy : ach.icon === "zap" ? Zap : ach.icon === "flame" ? Flame : ach.icon === "sparkles" ? Sparkles : Award;
+            return (
+              <div
+                key={ach.slug}
+                className={`p-3.5 rounded-xl border space-y-2 ${
+                  ach.earned
+                    ? "bg-[#FFA116]/10 border-[#FFA116]/40 text-white"
+                    : "bg-zinc-900/60 border-zinc-800 text-zinc-400"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <Icon className={`w-5 h-5 ${ach.earned ? "text-[#FFA116]" : "text-zinc-600"}`} />
+                  {ach.earned ? (
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
+                      Unlocked
+                    </span>
+                  ) : (
+                    <Lock className="w-3.5 h-3.5 text-zinc-600" />
+                  )}
+                </div>
+                <div>
+                  <div className="text-xs font-semibold text-white">{ach.title}</div>
+                  <div className="text-[11px] text-zinc-400 mt-0.5">{ach.description}</div>
+                </div>
+                <div className="space-y-1">
+                  <div className="flex justify-between text-[10px] text-zinc-400">
+                    <span>Progress</span>
+                    <span>{ach.progress} / {ach.target}</span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-zinc-800 overflow-hidden">
+                    <div
+                      className={`h-full ${ach.earned ? "bg-[#FFA116]" : "bg-violet-500"}`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 

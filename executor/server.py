@@ -10,6 +10,9 @@ import uvicorn
 
 SHARED_SECRET = os.getenv("EXECUTOR_SHARED_SECRET", "dev-executor-secret-change-in-prod")
 MAX_OUTPUT_CHARS = 16384
+MAX_CODE_BYTES = 65536
+MAX_TEST_CASES = 50
+MAX_TIME_LIMIT_SEC = 5.0
 
 app = FastAPI(title="DSA Saathi Isolated Code Executor", version="1.0.0")
 
@@ -50,6 +53,11 @@ def execute(payload: ExecuteRequest, x_executor_secret: Optional[str] = Header(d
     lang = payload.language.lower()
     if lang not in ("python", "cpp", "java"):
         raise HTTPException(status_code=400, detail=f"Unsupported language: {lang}")
+    if len(payload.code.encode("utf-8")) > MAX_CODE_BYTES:
+        raise HTTPException(status_code=400, detail="Code size exceeds 64KB limit")
+    if len(payload.test_cases) > MAX_TEST_CASES:
+        raise HTTPException(status_code=400, detail="Too many test cases")
+    time_limit = max(0.5, min(float(payload.time_limit_sec), MAX_TIME_LIMIT_SEC))
 
     with tempfile.TemporaryDirectory(prefix="dsasaathi_exec_") as tmpdir:
         run_cmd: List[str] = []
@@ -146,7 +154,7 @@ def execute(payload: ExecuteRequest, x_executor_secret: Optional[str] = Header(d
                     env=safe_env,
                     capture_output=True,
                     text=True,
-                    timeout=payload.time_limit_sec,
+                    timeout=time_limit,
                 )
                 elapsed_ms = (time.perf_counter() - start) * 1000.0
                 total_runtime += elapsed_ms

@@ -92,12 +92,24 @@ def main():
 
     # 5. Seed Achievements
     for ach in [
-        {"slug": "first-solve", "title": "First Breakthrough", "description": "Solved your first DSA problem", "icon": "sparkles"},
-        {"slug": "independent-5", "title": "Independent Thinker", "description": "Solved 5 problems without AI assistance", "icon": "brain"},
-        {"slug": "streak-7", "title": "7-Day Consistency", "description": "Practiced 7 days in a row", "icon": "flame"},
+        {"slug": "first-solve", "title": "First Breakthrough", "description": "Solved your first DSA problem", "icon": "sparkles", "criteria": {"metric": "total_solved", "target": 1}},
+        {"slug": "solver-10", "title": "10 Problems Solved", "description": "Completed 10 DSA problems", "icon": "award", "criteria": {"metric": "total_solved", "target": 10}},
+        {"slug": "solver-25", "title": "25 Problems Solved", "description": "Completed 25 DSA problems", "icon": "award", "criteria": {"metric": "total_solved", "target": 25}},
+        {"slug": "solver-50", "title": "Half-Century (50 Solved)", "description": "Completed 50 DSA problems", "icon": "trophy", "criteria": {"metric": "total_solved", "target": 50}},
+        {"slug": "solver-100", "title": "Centurion (100 Solved)", "description": "Completed 100 DSA problems", "icon": "trophy", "criteria": {"metric": "total_solved", "target": 100}},
+        {"slug": "solver-250", "title": "250 Club", "description": "Completed 250 DSA problems", "icon": "crown", "criteria": {"metric": "total_solved", "target": 250}},
+        {"slug": "solver-500", "title": "DSA Grandmaster (500 Solved)", "description": "Completed 500 DSA problems", "icon": "crown", "criteria": {"metric": "total_solved", "target": 500}},
+        {"slug": "independent-5", "title": "Independent Thinker", "description": "Solved 5 problems without AI assistance", "icon": "brain", "criteria": {"metric": "independent_solved", "target": 5}},
+        {"slug": "streak-7", "title": "7-Day Consistency", "description": "Practiced 7 days in a row", "icon": "flame", "criteria": {"metric": "longest_streak", "target": 7}},
+        {"slug": "hard-crusher-5", "title": "Hard Problem Crusher", "description": "Solved 5 Hard or Very Hard problems", "icon": "zap", "criteria": {"metric": "hard_solved", "target": 5}},
     ]:
-        if not db.query(Achievement).filter(Achievement.slug == ach["slug"]).first():
+        existing_ach = db.query(Achievement).filter(Achievement.slug == ach["slug"]).first()
+        if not existing_ach:
             db.add(Achievement(**ach))
+        else:
+            existing_ach.criteria = ach["criteria"]
+            existing_ach.title = ach["title"]
+            existing_ach.description = ach["description"]
 
     db.commit()
 

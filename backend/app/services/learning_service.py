@@ -1,6 +1,6 @@
 from datetime import date, datetime, timedelta, timezone
 from sqlalchemy.orm import Session
-from app.models.user import DailyActivity, UserProfile
+from app.models.user import Achievement, DailyActivity, UserAchievement, UserProfile
 from app.models.learning import RevisionSchedule, TopicMastery, UserProgress
 from app.models.question import Question
 
@@ -142,3 +142,49 @@ def compute_placement_readiness(
             "Hard/Very Hard progression (20%), 14-day consistency (15%), and mock interviews (10%)."
         ),
     }
+
+
+def evaluate_and_award_achievements(db: Session, user_id: int) -> list[dict]:
+    solved_statuses = ("solved_independently", "solved_with_help", "mastered")
+    rows = db.query(UserProgress).filter(UserProgress.user_id == user_id).all()
+    solved_rows = [r for r in rows if r.status in solved_statuses]
+    total_solved = len(solved_rows)
+    indep_solved = sum(1 for r in solved_rows if r.status in ("solved_independently", "mastered") and not r.ai_assisted)
+
+    q_ids = [r.question_id for r in solved_rows]
+    hard_solved = 0
+    if q_ids:
+        hard_solved = (
+            db.query(Question)
+            .filter(Question.id.in_(q_ids), Question.difficulty.in_(("hard", "very_hard")))
+            .count()
+        )
+
+    profile = db.query(UserProfile).filter(UserProfile.user_id == user_id).first()
+    streak = profile.longest_streak if profile else 0
+
+    all_ach = db.query(Achievement).all()
+    already = {ua.achievement_id for ua in db.query(UserAchievement).filter(UserAchievement.user_id == user_id).all()}
+    newly_earned = []
+
+    for ach in all_ach:
+        if ach.id in already:
+            continue
+        crit = ach.criteria or {}
+        metric = crit.get("metric")
+        target = int(crit.get("target", 1))
+        val = 0
+        if metric == "total_solved":
+            val = total_solved
+        elif metric == "independent_solved":
+            val = indep_solved
+        elif metric == "longest_streak":
+            val = streak
+        elif metric == "hard_solved":
+            val = hard_solved
+
+        if val >= target:
+            db.add(UserAchievement(user_id=user_id, achievement_id=ach.id))
+            newly_earned.append({"slug": ach.slug, "title": ach.title, "description": ach.description, "icon": ach.icon})
+
+    return newly_earned
