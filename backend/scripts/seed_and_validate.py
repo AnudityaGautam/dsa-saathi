@@ -16,9 +16,10 @@ from app.data.topics_and_patterns import PATTERNS, TOPICS
 from app.data.questions_seed import QUESTIONS
 from app.data.questions_extra import EXTRA_QUESTIONS
 from app.data.questions_more import MORE_QUESTIONS
+from app.data.questions_500 import QUESTIONS_500
 from app.api.v1.admin import validate_question_record
 
-ALL_QUESTIONS = QUESTIONS + EXTRA_QUESTIONS + MORE_QUESTIONS
+ALL_QUESTIONS = QUESTIONS + EXTRA_QUESTIONS + MORE_QUESTIONS + QUESTIONS_500
 
 
 def verify_python_reference(code: str, test_cases: list) -> tuple[bool, str]:
