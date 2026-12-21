@@ -13,7 +13,6 @@ Rules:
 5. For hints, give progressive clues without spoiling the full solution unless explicitly asked.
 6. Teach HOW to think, WHY an approach works, and HOW to spot the pattern."""
 
-
 def _build_prompt(action: str, context: Dict[str, Any], user_message: str) -> str:
     q_title = context.get("question_title", "Unknown Question")
     q_stmt = context.get("problem_statement", "")
@@ -56,7 +55,6 @@ def _build_prompt(action: str, context: Dict[str, Any], user_message: str) -> st
     if user_message and action != "chat":
         instruction += f"\n\nStudent note: {user_message}"
     return f"{base}\nTask:\n{instruction}"
-
 
 def _fallback_response(action: str, context: Dict[str, Any], user_message: str) -> str:
     """
@@ -133,7 +131,6 @@ def _fallback_response(action: str, context: Dict[str, Any], user_message: str) 
         "Tip: Configure `GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, or `OLLAMA_BASE_URL` in `backend/.env` to enable full conversational LLM mentoring, "
         "or use **Understand Mode** stages 1–10 for guided intuition, line-by-line breakdowns, and interactive dry runs."
     )
-
 
 async def generate_saathi_response(
     action: str,

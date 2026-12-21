@@ -89,7 +89,6 @@ function QuestionsContent() {
         </div>
       </div>
 
-      {/* Filters */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="relative">
           <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-3" />
@@ -152,7 +151,6 @@ function QuestionsContent() {
         </button>
       </div>
 
-      {/* Table */}
       <div className="rounded-xl border border-zinc-800 bg-[#0E0E16] overflow-hidden">
         {loading ? (
           <div className="p-8 text-center text-sm text-zinc-400">Loading questions...</div>
@@ -207,7 +205,6 @@ function QuestionsContent() {
         )}
       </div>
 
-      {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between text-xs text-zinc-400">
           <span>

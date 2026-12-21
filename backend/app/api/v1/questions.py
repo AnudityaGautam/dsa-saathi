@@ -13,7 +13,6 @@ from app.schemas.question import PaginatedQuestions, QuestionDetailOut, Question
 
 router = APIRouter(tags=["questions"])
 
-
 @router.get("/topics")
 def list_topics(db: Session = Depends(get_db)):
     topics = db.query(Topic).order_by(Topic.order_index.asc()).all()
@@ -32,7 +31,6 @@ def list_topics(db: Session = Depends(get_db)):
         }
         for t in topics
     ]
-
 
 @router.get("/patterns")
 def list_patterns(db: Session = Depends(get_db)):
@@ -53,7 +51,6 @@ def list_patterns(db: Session = Depends(get_db)):
         }
         for p in patterns
     ]
-
 
 @router.get("/questions", response_model=PaginatedQuestions)
 def list_questions(
@@ -130,7 +127,6 @@ def list_questions(
         total_pages=total_pages,
     )
 
-
 @router.get("/questions/daily-challenge")
 def get_daily_challenge(db: Session = Depends(get_db)):
     questions = db.query(Question).filter(Question.is_published == True).order_by(Question.id.asc()).all()
@@ -150,7 +146,6 @@ def get_daily_challenge(db: Session = Depends(get_db)):
             "estimated_minutes": q.estimated_minutes,
         },
     }
-
 
 @router.get("/questions/{slug}", response_model=QuestionDetailOut)
 def get_question(

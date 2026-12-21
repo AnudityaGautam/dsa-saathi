@@ -50,7 +50,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className={`min-h-screen flex ${isDark ? "bg-[#09090E] text-zinc-100" : "bg-zinc-50 text-zinc-900"}`}>
-      {/* Desktop Sidebar */}
+
       <aside
         className={`hidden lg:flex lg:flex-col lg:w-60 lg:shrink-0 border-r ${
           isDark ? "bg-[#0E0E16] border-zinc-800/80" : "bg-white border-zinc-200"
@@ -158,7 +158,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      {/* Mobile Header + Drawer */}
       <div className="flex-1 flex flex-col min-w-0">
         <header
           className={`lg:hidden h-14 px-4 flex items-center justify-between border-b ${

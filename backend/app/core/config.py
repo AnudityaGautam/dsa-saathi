@@ -2,7 +2,6 @@ from functools import lru_cache
 from typing import List
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
@@ -14,14 +13,12 @@ class Settings(BaseSettings):
 
     DATABASE_URL: str = "sqlite:///./dsasaathi.db"
 
-    # Execution
     EXECUTOR_MODE: str = "local_worker"  # "local_worker" | "judge0"
     LOCAL_EXECUTOR_URL: str = "http://127.0.0.1:8001"
     EXECUTOR_SHARED_SECRET: str = "dev-executor-secret-change-in-prod"
     JUDGE0_URL: str = "http://localhost:2358"
     JUDGE0_API_KEY: str = ""
 
-    # AI
     AI_PROVIDER: str = "fallback"  # "gemini" | "openai" | "anthropic" | "ollama" | "fallback"
     GEMINI_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-2.5-flash"
@@ -36,7 +33,6 @@ class Settings(BaseSettings):
     @property
     def cors_origins_list(self) -> List[str]:
         return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
-
 
 @lru_cache
 def get_settings() -> Settings:

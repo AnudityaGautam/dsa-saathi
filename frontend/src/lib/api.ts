@@ -35,7 +35,6 @@ export async function apiFetch<T = unknown>(
       const err = await res.json();
       detail = err.detail || detail;
     } catch {
-      // ignore json parse error
     }
     throw new Error(detail);
   }

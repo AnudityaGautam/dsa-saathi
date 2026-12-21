@@ -10,7 +10,6 @@ JUDGE0_LANGUAGE_IDS = {
     "java": 62,     # Java (OpenJDK 13.0.1)
 }
 
-
 async def execute_code_batch(
     language: str,
     code: str,
@@ -24,7 +23,6 @@ async def execute_code_batch(
     if settings.EXECUTOR_MODE == "judge0":
         return await _execute_via_judge0(language, code, test_cases, time_limit_sec)
     return await _execute_via_local_worker(language, code, test_cases, time_limit_sec)
-
 
 async def _execute_via_local_worker(
     language: str,
@@ -67,7 +65,6 @@ async def _execute_via_local_worker(
             "stderr": str(exc),
             "results": [],
         }
-
 
 async def _execute_via_judge0(
     language: str,

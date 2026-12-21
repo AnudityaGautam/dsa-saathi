@@ -8,7 +8,6 @@ from app.schemas.question import QuestionCreate
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
-
 def validate_question_record(db: Session, q: Question) -> dict:
     errors = []
     checks = {
@@ -45,7 +44,6 @@ def validate_question_record(db: Session, q: Question) -> dict:
     db.commit()
     return {"question_id": q.id, "slug": q.slug, "is_valid": is_valid, "checks": checks, "errors": errors}
 
-
 @router.get("/quality-report")
 def quality_report(admin: User = Depends(require_admin), db: Session = Depends(get_db)):
     questions = db.query(Question).all()
@@ -66,7 +64,6 @@ def quality_report(admin: User = Depends(require_admin), db: Session = Depends(g
         "by_difficulty": by_diff,
         "target_distribution": {"easy": 500, "medium": 900, "hard": 450, "very_hard": 150, "total": 2000},
     }
-
 
 @router.post("/questions")
 def create_question(payload: QuestionCreate, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
@@ -141,14 +138,12 @@ def create_question(payload: QuestionCreate, admin: User = Depends(require_admin
     validation = validate_question_record(db, q)
     return {"id": q.id, "slug": q.slug, "validation": validation}
 
-
 @router.post("/validate/{question_id}")
 def validate_question(question_id: int, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
     q = db.query(Question).filter(Question.id == question_id).first()
     if not q:
         raise HTTPException(status_code=404, detail="Question not found")
     return validate_question_record(db, q)
-
 
 @router.post("/questions/{question_id}/toggle-publish")
 def toggle_publish(question_id: int, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
@@ -158,7 +153,6 @@ def toggle_publish(question_id: int, admin: User = Depends(require_admin), db: S
     q.is_published = not q.is_published
     db.commit()
     return {"id": q.id, "is_published": q.is_published}
-
 
 @router.delete("/questions/{question_id}")
 def delete_question(question_id: int, admin: User = Depends(require_admin), db: Session = Depends(get_db)):

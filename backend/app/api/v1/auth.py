@@ -9,7 +9,6 @@ from app.api.deps import get_current_user
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-
 @router.post("/register", response_model=TokenOut, status_code=status.HTTP_201_CREATED)
 def register(payload: UserRegister, db: Session = Depends(get_db)):
     existing = (
@@ -41,7 +40,6 @@ def register(payload: UserRegister, db: Session = Depends(get_db)):
     token = create_access_token(str(user.id), {"role": user.role})
     return TokenOut(access_token=token, user=UserOut.model_validate(user))
 
-
 @router.post("/login", response_model=TokenOut)
 def login(payload: UserLogin, db: Session = Depends(get_db)):
     identifier = payload.email_or_username.strip().lower()
@@ -61,11 +59,9 @@ def login(payload: UserLogin, db: Session = Depends(get_db)):
     token = create_access_token(str(user.id), {"role": user.role})
     return TokenOut(access_token=token, user=UserOut.model_validate(user))
 
-
 @router.get("/me", response_model=UserOut)
 def get_me(user: User = Depends(get_current_user)):
     return UserOut.model_validate(user)
-
 
 @router.put("/onboarding", response_model=UserOut)
 def update_onboarding(

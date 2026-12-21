@@ -4,7 +4,6 @@ from app.models.user import DailyActivity, UserProfile
 from app.models.learning import RevisionSchedule, TopicMastery, UserProgress
 from app.models.question import Question
 
-
 def record_daily_activity(
     db: Session,
     user_id: int,
@@ -44,7 +43,6 @@ def record_daily_activity(
             profile.longest_streak = max(profile.longest_streak, profile.current_streak)
             profile.last_active_date = today
         profile.total_practice_minutes += minutes_delta
-
 
 def schedule_spaced_revision(
     db: Session,
@@ -88,7 +86,6 @@ def schedule_spaced_revision(
     rev.last_reviewed_at = datetime.now(timezone.utc)
     return rev
 
-
 def update_topic_mastery(db: Session, user_id: int, topic_slug: str, solved: bool) -> None:
     tm = (
         db.query(TopicMastery)
@@ -103,7 +100,6 @@ def update_topic_mastery(db: Session, user_id: int, topic_slug: str, solved: boo
         tm.solved_count += 1
     total_in_topic = max(1, db.query(Question).filter(Question.main_topic == topic_slug, Question.is_published == True).count())
     tm.mastery_score = round(min(100.0, (tm.solved_count / total_in_topic) * 100.0), 1)
-
 
 def compute_placement_readiness(
     independent_solves: int,

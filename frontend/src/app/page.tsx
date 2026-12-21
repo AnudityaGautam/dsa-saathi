@@ -29,7 +29,7 @@ export default function HomePage() {
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-12 space-y-16">
-      {/* Hero */}
+
       <section className="relative rounded-2xl border border-zinc-800 bg-gradient-to-b from-[#13131F] to-[#0B0B12] p-8 md:p-12 overflow-hidden">
         <div className="absolute -top-24 -right-24 w-72 h-72 bg-violet-600/15 blur-3xl rounded-full pointer-events-none" />
         <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-cyan-500/10 blur-3xl rounded-full pointer-events-none" />
@@ -73,7 +73,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Daily Challenge */}
       {daily && (
         <section className="rounded-xl border border-zinc-800 bg-[#111119] p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
@@ -97,7 +96,6 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* Core Pillars */}
       <section className="grid md:grid-cols-3 gap-5">
         {[
           {
@@ -148,7 +146,6 @@ export default function HomePage() {
         })}
       </section>
 
-      {/* Quick Demo Credentials */}
       <section className="rounded-xl border border-zinc-800 bg-[#0E0E15] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="text-sm font-semibold text-white">Want to explore immediately?</div>

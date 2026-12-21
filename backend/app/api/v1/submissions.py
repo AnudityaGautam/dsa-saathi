@@ -13,13 +13,11 @@ from app.services.learning_service import record_daily_activity, schedule_spaced
 
 router = APIRouter(tags=["submissions"])
 
-
 class RunCodeRequest(BaseModel):
     question_id: int
     language: str
     code: str
     custom_input: Optional[str] = None
-
 
 class SubmitCodeRequest(BaseModel):
     question_id: int
@@ -27,23 +25,19 @@ class SubmitCodeRequest(BaseModel):
     code: str
     ai_assisted: bool = False
 
-
 class DraftSaveRequest(BaseModel):
     question_id: int
     approach_kind: str = "optimal"
     language: str
     code: str
 
-
 class NoteSaveRequest(BaseModel):
     question_id: int
     content: str
 
-
 class UnderstandConfirmRequest(BaseModel):
     question_id: int
     outcome: str  # understood | needs_revision | could_not_solve | solved_independently
-
 
 @router.post("/run")
 async def run_code(
@@ -76,7 +70,6 @@ async def run_code(
         "stderr": exec_out.get("stderr", ""),
         "results": exec_out.get("results", []),
     }
-
 
 @router.post("/submit")
 async def submit_code(
@@ -132,7 +125,6 @@ async def submit_code(
             )
         )
 
-    # Update UserProgress
     up = db.query(UserProgress).filter(UserProgress.user_id == user.id, UserProgress.question_id == q.id).first()
     first_attempt = up is None
     already_solved = up is not None and up.status in ("solved_independently", "solved_with_help", "mastered")
@@ -173,7 +165,6 @@ async def submit_code(
         "results": exec_out.get("results", []),
     }
 
-
 @router.get("/drafts/{question_id}")
 def get_draft(
     question_id: int,
@@ -193,7 +184,6 @@ def get_draft(
         .first()
     )
     return {"code": draft.code if draft else None, "updated_at": draft.updated_at if draft else None}
-
 
 @router.put("/drafts")
 def save_draft(
@@ -225,7 +215,6 @@ def save_draft(
     db.commit()
     return {"saved": True}
 
-
 @router.post("/bookmarks/{question_id}")
 def toggle_bookmark(
     question_id: int,
@@ -241,7 +230,6 @@ def toggle_bookmark(
     db.commit()
     return {"bookmarked": True}
 
-
 @router.put("/notes")
 def save_note(
     payload: NoteSaveRequest,
@@ -256,7 +244,6 @@ def save_note(
         note.content = payload.content
     db.commit()
     return {"saved": True}
-
 
 @router.post("/understand-confirm")
 def confirm_understanding(

@@ -72,7 +72,6 @@ export function UnderstandMode({ question }: { question: QuestionDetail }) {
   const [codeLang, setCodeLang] = useState<"python" | "cpp" | "java">("python");
   const [selectedLine, setSelectedLine] = useState<number | null>(null);
 
-  // Interactive Dry Run player
   const approach = question.approaches[selectedApproachIdx] || question.approaches[0];
   const drySteps = approach?.dry_run_steps || [];
   const [dryIdx, setDryIdx] = useState(0);
@@ -118,7 +117,7 @@ export function UnderstandMode({ question }: { question: QuestionDetail }) {
 
   return (
     <div className="space-y-6 text-sm">
-      {/* Stage 1: Understand the Question */}
+
       <section className="rounded-xl border border-zinc-800 bg-[#12121C] p-5 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-semibold text-white flex items-center gap-2">
@@ -148,7 +147,6 @@ export function UnderstandMode({ question }: { question: QuestionDetail }) {
         )}
       </section>
 
-      {/* Stage 2: Identify the Pattern */}
       <section className="rounded-xl border border-zinc-800 bg-[#12121C] p-5 space-y-3">
         <h3 className="font-semibold text-white">Stage 2: Identify the Pattern</h3>
         <div className="grid sm:grid-cols-2 gap-3">
@@ -178,7 +176,6 @@ export function UnderstandMode({ question }: { question: QuestionDetail }) {
         </div>
       </section>
 
-      {/* Stage 3: Think Before Coding */}
       <section className="rounded-xl border border-zinc-800 bg-[#12121C] p-5 space-y-3">
         <h3 className="font-semibold text-white flex items-center gap-2">
           <Lightbulb className="w-4 h-4 text-amber-400" />
@@ -206,7 +203,6 @@ export function UnderstandMode({ question }: { question: QuestionDetail }) {
         </div>
       </section>
 
-      {/* Stages 4-6: Multiple Approaches */}
       {approach && (
         <section className="rounded-xl border border-zinc-800 bg-[#12121C] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -248,7 +244,6 @@ export function UnderstandMode({ question }: { question: QuestionDetail }) {
             </div>
           </div>
 
-          {/* Stage 7: Line-by-Line Explanation */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-white">Stage 7: Code &amp; Line-by-Line Breakdown</span>
@@ -307,7 +302,6 @@ export function UnderstandMode({ question }: { question: QuestionDetail }) {
             )}
           </div>
 
-          {/* Stage 8: Interactive Dry Run */}
           {drySteps.length > 0 && (
             <div className="space-y-3 pt-2 border-t border-zinc-800">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -367,7 +361,6 @@ export function UnderstandMode({ question }: { question: QuestionDetail }) {
         </section>
       )}
 
-      {/* Stage 9: Complexity Growth Visualisation */}
       <section className="rounded-xl border border-zinc-800 bg-[#12121C] p-5 space-y-3">
         <h3 className="font-semibold text-white">Stage 9: Complexity Growth Comparison</h3>
         <div className="h-52 w-full">
@@ -387,7 +380,6 @@ export function UnderstandMode({ question }: { question: QuestionDetail }) {
         </div>
       </section>
 
-      {/* Stage 11: Learning Confirmation */}
       <section className="rounded-xl border border-zinc-800 bg-[#12121C] p-5 space-y-3">
         <h3 className="font-semibold text-white flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-emerald-400" />

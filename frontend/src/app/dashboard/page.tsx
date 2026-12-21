@@ -71,7 +71,6 @@ export default function DashboardPage() {
         </Link>
       </div>
 
-      {/* Top Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-xl border border-zinc-800 bg-[#101018] p-4 space-y-1">
           <div className="text-xs text-zinc-400 flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> Solved</div>
@@ -98,7 +97,6 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Difficulty & Readiness Breakdown */}
       <div className="grid lg:grid-cols-2 gap-6">
         <div className="rounded-xl border border-zinc-800 bg-[#101018] p-5 space-y-4">
           <h2 className="font-semibold text-white text-sm">Difficulty Progression</h2>
@@ -137,7 +135,6 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Topic Mastery Chart */}
       <div className="rounded-xl border border-zinc-800 bg-[#101018] p-5 space-y-4">
         <h2 className="font-semibold text-white text-sm">Topic Mastery (%)</h2>
         <div className="h-64 w-full">

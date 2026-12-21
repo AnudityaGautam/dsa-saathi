@@ -3,10 +3,8 @@ from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, JSON, Strin
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.database import Base
 
-
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
-
 
 class User(Base):
     __tablename__ = "users"
@@ -22,7 +20,6 @@ class User(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
     profile: Mapped["UserProfile"] = relationship("UserProfile", back_populates="user", uselist=False, cascade="all, delete-orphan")
-
 
 class UserProfile(Base):
     __tablename__ = "user_profiles"
@@ -49,7 +46,6 @@ class UserProfile(Base):
 
     user: Mapped["User"] = relationship("User", back_populates="profile")
 
-
 class DailyActivity(Base):
     __tablename__ = "daily_activities"
     __table_args__ = (UniqueConstraint("user_id", "activity_date", name="uq_user_activity_date"),)
@@ -62,7 +58,6 @@ class DailyActivity(Base):
     submissions_count: Mapped[int] = mapped_column(Integer, default=0)
     practice_minutes: Mapped[int] = mapped_column(Integer, default=0)
 
-
 class Achievement(Base):
     __tablename__ = "achievements"
 
@@ -72,7 +67,6 @@ class Achievement(Base):
     description: Mapped[str] = mapped_column(Text, nullable=False)
     icon: Mapped[str] = mapped_column(String(40), default="award")
     criteria: Mapped[dict] = mapped_column(JSON, default=dict)
-
 
 class UserAchievement(Base):
     __tablename__ = "user_achievements"

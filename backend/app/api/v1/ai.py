@@ -14,7 +14,6 @@ from app.services.ai_service import generate_saathi_response
 router = APIRouter(prefix="/ai", tags=["ai"])
 settings = get_settings()
 
-
 class AIAssistRequest(BaseModel):
     question_id: int
     action: str = "chat"
@@ -26,7 +25,6 @@ class AIAssistRequest(BaseModel):
     selected_line: str = ""
     hint_level: int = 1
     user_message: str = ""
-
 
 @router.post("/assist")
 async def ai_assist(

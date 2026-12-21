@@ -1,7 +1,6 @@
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
 
-
 class ApproachOut(BaseModel):
     id: int
     order_index: int
@@ -26,7 +25,6 @@ class ApproachOut(BaseModel):
 
     model_config = {"from_attributes": True}
 
-
 class TestCaseOut(BaseModel):
     id: int
     input_data: str
@@ -35,7 +33,6 @@ class TestCaseOut(BaseModel):
     explanation: str
 
     model_config = {"from_attributes": True}
-
 
 class QuestionListItem(BaseModel):
     id: int
@@ -54,14 +51,12 @@ class QuestionListItem(BaseModel):
 
     model_config = {"from_attributes": True}
 
-
 class PaginatedQuestions(BaseModel):
     items: List[QuestionListItem]
     total: int
     page: int
     page_size: int
     total_pages: int
-
 
 class QuestionDetailOut(BaseModel):
     id: int
@@ -92,7 +87,6 @@ class QuestionDetailOut(BaseModel):
     user_status: Optional[str] = "not_started"
     is_bookmarked: bool = False
     user_note: str = ""
-
 
 class QuestionCreate(BaseModel):
     slug: str = Field(min_length=2, max_length=120)

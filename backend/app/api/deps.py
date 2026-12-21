@@ -8,7 +8,6 @@ from app.models.user import User
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
-
 def get_current_user_optional(
     creds: Optional[HTTPAuthorizationCredentials] = Depends(bearer_scheme),
     db: Session = Depends(get_db),
@@ -21,7 +20,6 @@ def get_current_user_optional(
     user = db.query(User).filter(User.id == int(payload["sub"]), User.is_active == True).first()
     return user
 
-
 def get_current_user(
     user: Optional[User] = Depends(get_current_user_optional),
 ) -> User:
@@ -32,7 +30,6 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
     return user
-
 
 def require_admin(user: User = Depends(get_current_user)) -> User:
     if user.role != "admin":

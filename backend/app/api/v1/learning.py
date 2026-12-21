@@ -69,11 +69,9 @@ ROADMAP_TEMPLATES = [
     },
 ]
 
-
 class RevisionReviewRequest(BaseModel):
     question_id: int
     outcome: str
-
 
 class ActivateRoadmapRequest(BaseModel):
     template_slug: str
@@ -82,18 +80,15 @@ class ActivateRoadmapRequest(BaseModel):
     daily_minutes: Optional[int] = None
     topics: Optional[List[str]] = None
 
-
 class StartMockRequest(BaseModel):
     duration_minutes: int = 45
     topic_filter: str = "mixed"
     difficulty_filter: str = "medium"
 
-
 class FinishMockRequest(BaseModel):
     understanding_notes: str = ""
     approach_notes: str = ""
     complexity_notes: str = ""
-
 
 @router.get("/dashboard")
 def get_dashboard(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
@@ -123,7 +118,6 @@ def get_dashboard(user: User = Depends(get_current_user), db: Session = Depends(
     accepted_subs = sum(1 for s in submissions if s.status == "Accepted")
     accuracy = round((accepted_subs / len(submissions)) * 100, 1) if submissions else 0.0
 
-    # Topic mastery
     topics = db.query(Topic).order_by(Topic.order_index.asc()).all()
     mastery_rows = {m.topic_slug: m for m in db.query(TopicMastery).filter(TopicMastery.user_id == user.id).all()}
     topic_mastery = []
@@ -143,7 +137,6 @@ def get_dashboard(user: User = Depends(get_current_user), db: Session = Depends(
     strongest = [t for t in sorted_topics if t["solved_count"] > 0][:3]
     weakest = [t for t in reversed(sorted_topics) if t["attempted_count"] > 0 or t["solved_count"] == 0][:3]
 
-    # Activity last 30 days
     since = date.today() - timedelta(days=29)
     activities = (
         db.query(DailyActivity)
@@ -228,7 +221,6 @@ def get_dashboard(user: User = Depends(get_current_user), db: Session = Depends(
         "recent_questions": recent_questions,
     }
 
-
 @router.get("/revision")
 def get_revisions(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     rows = db.query(RevisionSchedule).filter(RevisionSchedule.user_id == user.id).order_by(RevisionSchedule.next_revision_date.asc()).all()
@@ -257,13 +249,11 @@ def get_revisions(user: User = Depends(get_current_user), db: Session = Depends(
         )
     return {"items": items, "due_count": sum(1 for i in items if i["is_due"])}
 
-
 @router.post("/revision/review")
 def review_question(payload: RevisionReviewRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     rev = schedule_spaced_revision(db, user.id, payload.question_id, payload.outcome)
     db.commit()
     return {"next_revision_date": rev.next_revision_date.isoformat(), "stage": rev.stage, "interval_days": rev.interval_days}
-
 
 @router.get("/roadmaps")
 def get_roadmaps(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
@@ -297,7 +287,6 @@ def get_roadmaps(user: User = Depends(get_current_user), db: Session = Depends(g
         )
     return {"templates": ROADMAP_TEMPLATES, "user_plans": out_plans}
 
-
 @router.post("/roadmaps/activate")
 def activate_roadmap(payload: ActivateRoadmapRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     tmpl = next((t for t in ROADMAP_TEMPLATES if t["slug"] == payload.template_slug), None)
@@ -309,7 +298,6 @@ def activate_roadmap(payload: ActivateRoadmapRequest, user: User = Depends(get_c
     daily_mins = payload.daily_minutes or (tmpl["daily_minutes"] if tmpl else 45)
     topics = payload.topics or (tmpl["topics"] if tmpl else ["arrays-and-strings", "searching", "trees"])
 
-    # Deactivate previous active plans
     db.query(LearningPlan).filter(LearningPlan.user_id == user.id).update({"is_active": False})
 
     plan = LearningPlan(
@@ -369,7 +357,6 @@ def activate_roadmap(payload: ActivateRoadmapRequest, user: User = Depends(get_c
     db.commit()
     return {"plan_id": plan.id, "title": plan.title}
 
-
 @router.post("/roadmaps/tasks/{task_id}/toggle")
 def toggle_plan_task(task_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     task = db.query(PlanTask).filter(PlanTask.id == task_id).first()
@@ -381,7 +368,6 @@ def toggle_plan_task(task_id: int, user: User = Depends(get_current_user), db: S
     task.is_completed = not task.is_completed
     db.commit()
     return {"is_completed": task.is_completed}
-
 
 @router.get("/mock-interviews")
 def list_mocks(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
@@ -401,7 +387,6 @@ def list_mocks(user: User = Depends(get_current_user), db: Session = Depends(get
         }
         for m in mocks
     ]
-
 
 @router.post("/mock-interviews/start")
 def start_mock(payload: StartMockRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
@@ -436,7 +421,6 @@ def start_mock(payload: StartMockRequest, user: User = Depends(get_current_user)
             for q in selected
         ],
     }
-
 
 @router.post("/mock-interviews/{mock_id}/finish")
 def finish_mock(

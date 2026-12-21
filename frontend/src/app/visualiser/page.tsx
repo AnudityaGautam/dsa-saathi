@@ -219,7 +219,6 @@ export default function VisualiserPage() {
           </div>
         </div>
 
-        {/* Visual Stage */}
         <div className="min-h-[200px] flex flex-wrap items-end justify-center gap-3 p-6 rounded-xl bg-[#09090E] border border-zinc-800">
           {(frame?.items || []).map((val, i) => {
             const isHi = frame?.highlight?.includes(i);

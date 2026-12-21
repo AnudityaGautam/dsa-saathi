@@ -3,10 +3,8 @@ from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, JSON
 from sqlalchemy.orm import Mapped, mapped_column
 from app.core.database import Base
 
-
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
-
 
 class CodeDraft(Base):
     __tablename__ = "code_drafts"
@@ -19,7 +17,6 @@ class CodeDraft(Base):
     language: Mapped[str] = mapped_column(String(20), nullable=False)
     code: Mapped[str] = mapped_column(Text, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
-
 
 class Submission(Base):
     __tablename__ = "submissions"
@@ -39,7 +36,6 @@ class Submission(Base):
     stderr: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
-
 class ExecutionResult(Base):
     __tablename__ = "execution_results"
 
@@ -52,7 +48,6 @@ class ExecutionResult(Base):
     runtime_ms: Mapped[float | None] = mapped_column(Float, nullable=True)
     error_message: Mapped[str] = mapped_column(Text, default="")
 
-
 class UserProgress(Base):
     __tablename__ = "user_progress"
     __table_args__ = (UniqueConstraint("user_id", "question_id", name="uq_user_question_progress"),)
@@ -61,14 +56,12 @@ class UserProgress(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
     question_id: Mapped[int] = mapped_column(ForeignKey("questions.id", ondelete="CASCADE"), index=True, nullable=False)
     status: Mapped[str] = mapped_column(String(30), default="not_started")
-    # not_started | attempted | solved_with_help | solved_independently | needs_revision | mastered
     understanding_level: Mapped[str] = mapped_column(String(30), default="")
     attempts_count: Mapped[int] = mapped_column(Integer, default=0)
     hints_used: Mapped[int] = mapped_column(Integer, default=0)
     ai_assisted: Mapped[bool] = mapped_column(Boolean, default=False)
     last_attempted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     solved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-
 
 class TopicMastery(Base):
     __tablename__ = "topic_mastery"
@@ -81,7 +74,6 @@ class TopicMastery(Base):
     attempted_count: Mapped[int] = mapped_column(Integer, default=0)
     mastery_score: Mapped[float] = mapped_column(Float, default=0.0)
 
-
 class Bookmark(Base):
     __tablename__ = "bookmarks"
     __table_args__ = (UniqueConstraint("user_id", "question_id", name="uq_user_bookmark"),)
@@ -90,7 +82,6 @@ class Bookmark(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
     question_id: Mapped[int] = mapped_column(ForeignKey("questions.id", ondelete="CASCADE"), index=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-
 
 class Note(Base):
     __tablename__ = "notes"
@@ -101,7 +92,6 @@ class Note(Base):
     question_id: Mapped[int] = mapped_column(ForeignKey("questions.id", ondelete="CASCADE"), index=True, nullable=False)
     content: Mapped[str] = mapped_column(Text, default="")
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
-
 
 class RevisionSchedule(Base):
     __tablename__ = "revision_schedules"
@@ -116,7 +106,6 @@ class RevisionSchedule(Base):
     next_revision_date: Mapped[date] = mapped_column(Date, index=True, nullable=False)
     last_reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
-
 class LearningPlan(Base):
     __tablename__ = "learning_plans"
 
@@ -128,7 +117,6 @@ class LearningPlan(Base):
     daily_minutes: Mapped[int] = mapped_column(Integer, default=45)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-
 
 class PlanTask(Base):
     __tablename__ = "plan_tasks"
@@ -142,7 +130,6 @@ class PlanTask(Base):
     is_revision_day: Mapped[bool] = mapped_column(Boolean, default=False)
     is_completed: Mapped[bool] = mapped_column(Boolean, default=False)
 
-
 class AISession(Base):
     __tablename__ = "ai_sessions"
 
@@ -150,7 +137,6 @@ class AISession(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
     question_id: Mapped[int | None] = mapped_column(ForeignKey("questions.id", ondelete="SET NULL"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-
 
 class AIMessage(Base):
     __tablename__ = "ai_messages"
@@ -162,7 +148,6 @@ class AIMessage(Base):
     content: Mapped[str] = mapped_column(Text, nullable=False)
     provider_used: Mapped[str] = mapped_column(String(40), default="fallback")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-
 
 class MockInterview(Base):
     __tablename__ = "mock_interviews"

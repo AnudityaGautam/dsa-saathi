@@ -84,7 +84,6 @@ function WorkspaceContent() {
             return;
           }
         } catch {
-          // fallback to starter
         }
       }
       setCode(q.starter_code?.[lang] || "");
@@ -107,7 +106,6 @@ function WorkspaceContent() {
       setDraftStatus("Draft saved");
       setTimeout(() => setDraftStatus(""), 2000);
     } catch {
-      // ignore
     }
   };
 
@@ -190,7 +188,7 @@ function WorkspaceContent() {
 
   return (
     <div className="h-[calc(100vh-3.5rem)] lg:h-screen flex flex-col lg:flex-row overflow-hidden">
-      {/* Left Pane: Problem / Understand Mode / SAATHI AI / Notes */}
+
       <div className="w-full lg:w-1/2 border-r border-zinc-800 flex flex-col h-1/2 lg:h-full bg-[#0C0C13]">
         <div className="px-4 py-2.5 border-b border-zinc-800 flex items-center justify-between gap-2 flex-wrap">
           <div className="flex gap-1">
@@ -311,7 +309,6 @@ function WorkspaceContent() {
         </div>
       </div>
 
-      {/* Right Pane: Monaco Code Editor + Console */}
       <div className="w-full lg:w-1/2 flex flex-col h-1/2 lg:h-full bg-[#09090E]">
         <div className="px-4 py-2 border-b border-zinc-800 flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
@@ -391,7 +388,6 @@ function WorkspaceContent() {
           />
         </div>
 
-        {/* Execution Console */}
         <div className="h-52 border-t border-zinc-800 bg-[#0E0E16] p-3 overflow-y-auto space-y-2 text-xs">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 font-semibold text-zinc-300">

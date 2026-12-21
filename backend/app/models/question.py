@@ -3,10 +3,8 @@ from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, JSON, String, Tex
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.database import Base
 
-
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
-
 
 class Topic(Base):
     __tablename__ = "topics"
@@ -18,7 +16,6 @@ class Topic(Base):
     description: Mapped[str] = mapped_column(Text, default="")
     order_index: Mapped[int] = mapped_column(Integer, default=0)
     prerequisites: Mapped[list] = mapped_column(JSON, default=list)
-
 
 class Pattern(Base):
     __tablename__ = "patterns"
@@ -35,7 +32,6 @@ class Pattern(Base):
     complexity_notes: Mapped[str] = mapped_column(Text, default="")
     related_patterns: Mapped[list] = mapped_column(JSON, default=list)
 
-
 class ContentSource(Base):
     __tablename__ = "content_sources"
 
@@ -44,7 +40,6 @@ class ContentSource(Base):
     license_name: Mapped[str] = mapped_column(String(80), nullable=False)
     attribution: Mapped[str] = mapped_column(Text, default="")
     url: Mapped[str] = mapped_column(String(500), default="")
-
 
 class Question(Base):
     __tablename__ = "questions"
@@ -71,13 +66,7 @@ class Question(Base):
     placement_relevance: Mapped[int] = mapped_column(Integer, default=5)  # 1-10
     company_tags: Mapped[list] = mapped_column(JSON, default=list)
 
-    # Understand Mode metadata
     understand_mode: Mapped[dict] = mapped_column(JSON, default=dict)
-    # {
-    #   analogy, beginner_explanation, pattern_clues, data_structures_needed,
-    #   guiding_questions, hints (1..5), similar_question_slugs,
-    #   visualiser_type, visualiser_default_input
-    # }
 
     starter_code: Mapped[dict] = mapped_column(JSON, default=dict)  # {python, cpp, java}
     is_published: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
@@ -91,7 +80,6 @@ class Question(Base):
     approaches: Mapped[list["Approach"]] = relationship("Approach", back_populates="question", cascade="all, delete-orphan", order_by="Approach.order_index")
     test_cases: Mapped[list["TestCase"]] = relationship("TestCase", back_populates="question", cascade="all, delete-orphan")
 
-
 class QuestionTopic(Base):
     __tablename__ = "question_topics"
     __table_args__ = (UniqueConstraint("question_id", "topic_id", name="uq_question_topic"),)
@@ -100,7 +88,6 @@ class QuestionTopic(Base):
     question_id: Mapped[int] = mapped_column(ForeignKey("questions.id", ondelete="CASCADE"), index=True)
     topic_id: Mapped[int] = mapped_column(ForeignKey("topics.id", ondelete="CASCADE"), index=True)
 
-
 class QuestionPattern(Base):
     __tablename__ = "question_patterns"
     __table_args__ = (UniqueConstraint("question_id", "pattern_id", name="uq_question_pattern"),)
@@ -108,7 +95,6 @@ class QuestionPattern(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     question_id: Mapped[int] = mapped_column(ForeignKey("questions.id", ondelete="CASCADE"), index=True)
     pattern_id: Mapped[int] = mapped_column(ForeignKey("patterns.id", ondelete="CASCADE"), index=True)
-
 
 class Approach(Base):
     __tablename__ = "approaches"
@@ -140,7 +126,6 @@ class Approach(Base):
 
     question: Mapped["Question"] = relationship("Question", back_populates="approaches")
 
-
 class TestCase(Base):
     __tablename__ = "test_cases"
 
@@ -152,7 +137,6 @@ class TestCase(Base):
     explanation: Mapped[str] = mapped_column(Text, default="")
 
     question: Mapped["Question"] = relationship("Question", back_populates="test_cases")
-
 
 class ContentValidationRecord(Base):
     __tablename__ = "content_validation_records"
