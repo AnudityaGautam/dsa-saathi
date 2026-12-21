@@ -1,0 +1,272 @@
+TOPICS = [
+    {"slug": "foundations", "name": "Foundations & Bit Math", "category": "Foundations", "description": "Time/space complexity, math, number theory, and bit manipulation.", "order_index": 1, "prerequisites": []},
+    {"slug": "arrays-and-strings", "name": "Arrays & Strings", "category": "Arrays & Strings", "description": "Hashing, prefix sums, two pointers, sliding window, and sorting.", "order_index": 2, "prerequisites": ["foundations"]},
+    {"slug": "searching", "name": "Searching & Binary Search", "category": "Searching", "description": "Linear search, binary search, bounds, rotated arrays, binary search on answer.", "order_index": 3, "prerequisites": ["arrays-and-strings"]},
+    {"slug": "recursion-and-backtracking", "name": "Recursion & Backtracking", "category": "Recursion & Backtracking", "description": "Recursion trees, subsets, permutations, combinations, N-Queens, pruning.", "order_index": 4, "prerequisites": ["foundations"]},
+    {"slug": "linear-data-structures", "name": "Linked Lists, Stacks & Queues", "category": "Linear Data Structures", "description": "Linked lists, stacks, queues, deques, monotonic stacks/queues.", "order_index": 5, "prerequisites": ["arrays-and-strings"]},
+    {"slug": "trees", "name": "Trees & BST", "category": "Trees", "description": "Binary trees, BSTs, traversals, views, LCA, diameter, balanced trees.", "order_index": 6, "prerequisites": ["recursion-and-backtracking", "linear-data-structures"]},
+    {"slug": "advanced-data-structures", "name": "Heaps, Tries, DSU & Segment Trees", "category": "Advanced Data Structures", "description": "Priority queues, tries, Union-Find, segment trees, Fenwick trees.", "order_index": 7, "prerequisites": ["trees"]},
+    {"slug": "graphs", "name": "Graphs & Shortest Paths", "category": "Graphs", "description": "BFS, DFS, topological sort, Dijkstra, Bellman-Ford, MST, SCC, bridges.", "order_index": 8, "prerequisites": ["linear-data-structures", "recursion-and-backtracking"]},
+    {"slug": "greedy-algorithms", "name": "Greedy Algorithms", "category": "Greedy Algorithms", "description": "Activity selection, interval scheduling, Huffman coding, greedy proofs.", "order_index": 9, "prerequisites": ["arrays-and-strings"]},
+    {"slug": "dynamic-programming", "name": "Dynamic Programming", "category": "Dynamic Programming", "description": "Memoization, tabulation, 1D/2D/Grid DP, knapsack, LIS, string/tree/bitmask DP.", "order_index": 10, "prerequisites": ["recursion-and-backtracking"]},
+    {"slug": "advanced-algorithms", "name": "Advanced String & Flow Algorithms", "category": "Advanced Algorithms", "description": "KMP, Z-algorithm, Rabin-Karp, computational geometry, network flow.", "order_index": 11, "prerequisites": ["graphs", "dynamic-programming"]},
+]
+
+PATTERNS = [
+    {
+        "slug": "two-pointers",
+        "name": "Two Pointers",
+        "summary": "Maintain two indices that move through a linear structure (usually sorted or sequential) to reduce O(n^2) pair checks to O(n).",
+        "when_to_use": "Sorted arrays, pair/triplet sum problems, palindrome checks, partitioning, or merging two sorted sequences.",
+        "how_to_recognise": ["Input is sorted or can be sorted", "Asked to find pairs/triplets meeting a target", "In-place array modification with O(1) space"],
+        "typical_clues": ["pair with sum", "sorted array", "remove duplicates in-place", "container / area"],
+        "templates": {
+            "python": "l, r = 0, len(arr) - 1\nwhile l < r:\n    curr = arr[l] + arr[r]\n    if curr == target:\n        return [l, r]\n    elif curr < target:\n        l += 1\n    else:\n        r -= 1",
+            "cpp": "int l = 0, r = n - 1;\nwhile (l < r) {\n    int curr = arr[l] + arr[r];\n    if (curr == target) return {l, r};\n    if (curr < target) l++;\n    else r--;\n}",
+            "java": "int l = 0, r = n - 1;\nwhile (l < r) {\n    int curr = arr[l] + arr[r];\n    if (curr == target) return new int[]{l, r};\n    if (curr < target) l++;\n    else r--;\n}"
+        },
+        "common_mistakes": ["Using < vs <= in the while condition", "Forgetting to sort when order isn't preserved", "Infinite loop if neither pointer moves"],
+        "complexity_notes": "Time: O(n) after optional O(n log n) sort. Space: O(1).",
+        "related_patterns": ["sliding-window", "fast-slow-pointers", "binary-search-on-answer"],
+    },
+    {
+        "slug": "sliding-window",
+        "name": "Sliding Window",
+        "summary": "Maintain a contiguous subarray/substring window [left, right] that expands and shrinks dynamically without re-scanning.",
+        "when_to_use": "Contiguous subarray or substring optimization (longest, shortest, count) with monotonic window conditions.",
+        "how_to_recognise": ["Contiguous subarray or substring", "Fixed window size k or variable window with a constraint", "Looking for max/min length or count"],
+        "typical_clues": ["longest substring", "subarray of size k", "at most k distinct", "minimum window"],
+        "templates": {
+            "python": "left = 0\nfor right in range(len(arr)):\n    # add arr[right] to window state\n    while window_invalid():\n        # remove arr[left] from window state\n        left += 1\n    ans = max(ans, right - left + 1)",
+            "cpp": "int left = 0;\nfor (int right = 0; right < n; ++right) {\n    // add arr[right]\n    while (windowInvalid()) {\n        // remove arr[left++]\n    }\n    ans = max(ans, right - left + 1);\n}",
+            "java": "int left = 0;\nfor (int right = 0; right < n; right++) {\n    // add arr[right]\n    while (windowInvalid()) {\n        // remove arr[left++]\n    }\n    ans = Math.max(ans, right - left + 1);\n}"
+        },
+        "common_mistakes": ["Forgetting that negative numbers break monotonic shrinking", "Updating answer before restoring window validity"],
+        "complexity_notes": "Time: O(n) because each element enters and leaves the window at most once.",
+        "related_patterns": ["two-pointers", "prefix-sum"],
+    },
+    {
+        "slug": "fast-slow-pointers",
+        "name": "Fast & Slow Pointers",
+        "summary": "Two pointers moving at different speeds (1 step vs 2 steps) to detect cycles or find midpoints in O(1) space.",
+        "when_to_use": "Cycle detection in linked lists/sequences, finding middle node, or happy-number style state cycles.",
+        "how_to_recognise": ["Linked list cycle or middle element", "O(1) space constraint without modifying nodes"],
+        "typical_clues": ["detect cycle", "middle of linked list", "start of cycle", "duplicate number in O(1) space"],
+        "templates": {
+            "python": "slow = fast = head\nwhile fast and fast.next:\n    slow = slow.next\n    fast = fast.next.next\n    if slow == fast:\n        return True",
+            "cpp": "ListNode *slow = head, *fast = head;\nwhile (fast && fast->next) {\n    slow = slow->next;\n    fast = fast->next->next;\n    if (slow == fast) return true;\n}",
+            "java": "ListNode slow = head, fast = head;\nwhile (fast != null && fast.next != null) {\n    slow = slow.next;\n    fast = fast.next.next;\n    if (slow == fast) return true;\n}"
+        },
+        "common_mistakes": ["Null pointer dereference on fast.next without checking fast != null"],
+        "complexity_notes": "Time: O(n), Space: O(1).",
+        "related_patterns": ["two-pointers"],
+    },
+    {
+        "slug": "prefix-sum",
+        "name": "Prefix Sum & Difference Array",
+        "summary": "Precompute cumulative sums so any range sum [l, r] is answered in O(1), or combine with a hash map to count target subarrays.",
+        "when_to_use": "Multiple range sum queries, subarray sum equals k, or range updates.",
+        "how_to_recognise": ["Subarray sum equals target (especially with negative numbers)", "Repeated range sum queries"],
+        "typical_clues": ["range sum", "subarray sum equals k", "contiguous sum divisible by k"],
+        "templates": {
+            "python": "prefix = 0\ncount = {0: 1}\nans = 0\nfor x in arr:\n    prefix += x\n    ans += count.get(prefix - k, 0)\n    count[prefix] = count.get(prefix, 0) + 1",
+            "cpp": "unordered_map<long long, int> cnt{{0, 1}};\nlong long prefix = 0, ans = 0;\nfor (int x : arr) {\n    prefix += x;\n    if (cnt.count(prefix - k)) ans += cnt[prefix - k];\n    cnt[prefix]++;\n}",
+            "java": "Map<Long, Integer> cnt = new HashMap<>();\ncnt.put(0L, 1);\nlong prefix = 0, ans = 0;\nfor (int x : arr) {\n    prefix += x;\n    ans += cnt.getOrDefault(prefix - k, 0);\n    cnt.put(prefix, cnt.getOrDefault(prefix, 0) + 1);\n}"
+        },
+        "common_mistakes": ["Forgetting to initialize {0: 1} in the frequency map", "Integer overflow on large sums"],
+        "complexity_notes": "Time: O(n), Space: O(n).",
+        "related_patterns": ["sliding-window", "hashing"],
+    },
+    {
+        "slug": "binary-search-on-answer",
+        "name": "Binary Search on Answer",
+        "summary": "When the answer space [low, high] is monotonic (feasible for >= X or <= X), binary search the answer and verify feasibility in O(n).",
+        "when_to_use": "Minimize the maximum or maximize the minimum under a monotonic feasibility check.",
+        "how_to_recognise": ["'Minimize the maximum' or 'Maximize the minimum'", "Constraints up to 10^9 on answer range", "Checking a candidate answer is easy"],
+        "typical_clues": ["minimum capacity", "koko / allocate pages", "aggressive cows", "minimum time to complete"],
+        "templates": {
+            "python": "lo, hi = min_ans, max_ans\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    if feasible(mid):\n        hi = mid\n    else:\n        lo = mid + 1\nreturn lo",
+            "cpp": "long long lo = minAns, hi = maxAns;\nwhile (lo < hi) {\n    long long mid = lo + (hi - lo) / 2;\n    if (feasible(mid)) hi = mid;\n    else lo = mid + 1;\n}\nreturn lo;",
+            "java": "long lo = minAns, hi = maxAns;\nwhile (lo < hi) {\n    long mid = lo + (hi - lo) / 2;\n    if (feasible(mid)) hi = mid;\n    else lo = mid + 1;\n}\nreturn lo;"
+        },
+        "common_mistakes": ["Wrong search bounds (lo/hi)", "Infinite loop with mid = (lo + hi) // 2 when updating lo = mid"],
+        "complexity_notes": "Time: O(n log(Range)), Space: O(1).",
+        "related_patterns": ["two-pointers", "greedy"],
+    },
+    {
+        "slug": "monotonic-stack",
+        "name": "Monotonic Stack",
+        "summary": "Maintain a stack in strictly increasing or decreasing order to find the next/previous greater or smaller element in O(n).",
+        "when_to_use": "Next greater element, histogram largest rectangle, stock span, or subarray min/max contributions.",
+        "how_to_recognise": ["Need nearest smaller/larger element to left or right", "Brute force has nested loop scanning until a condition breaks"],
+        "typical_clues": ["next greater", "daily temperatures", "largest rectangle", "trapping rain water"],
+        "templates": {
+            "python": "stack = []  # stores indices\nans = [-1] * len(arr)\nfor i, x in enumerate(arr):\n    while stack and arr[stack[-1]] < x:\n        ans[stack.pop()] = x\n    stack.append(i)",
+            "cpp": "stack<int> st;\nvector<int> ans(n, -1);\nfor (int i = 0; i < n; ++i) {\n    while (!st.empty() && arr[st.top()] < arr[i]) {\n        ans[st.top()] = arr[i]; st.pop();\n    }\n    st.push(i);\n}",
+            "java": "Deque<Integer> st = new ArrayDeque<>();\nint[] ans = new int[n]; Arrays.fill(ans, -1);\nfor (int i = 0; i < n; i++) {\n    while (!st.isEmpty() && arr[st.peek()] < arr[i]) {\n        ans[st.pop()] = arr[i];\n    }\n    st.push(i);\n}"
+        },
+        "common_mistakes": ["Storing values instead of indices when distance/width is needed"],
+        "complexity_notes": "Time: O(n) amortized (each index pushed & popped once). Space: O(n).",
+        "related_patterns": ["sliding-window"],
+    },
+    {
+        "slug": "bfs",
+        "name": "Breadth-First Search (BFS)",
+        "summary": "Explore a graph or tree level-by-level using a FIFO queue, guaranteeing shortest path in unweighted graphs.",
+        "when_to_use": "Level order traversal, shortest path in unweighted graphs/grids, multi-source spreading.",
+        "how_to_recognise": ["Shortest path in unweighted grid/graph", "Minimum steps/transformations", "Level-by-level processing"],
+        "typical_clues": ["minimum steps", "level order", "rotting oranges", "word ladder"],
+        "templates": {
+            "python": "from collections import deque\nq = deque([start])\nvisited = {start}\nwhile q:\n    node = q.popleft()\n    for nei in adj[node]:\n        if nei not in visited:\n            visited.add(nei)\n            q.append(nei)",
+            "cpp": "queue<int> q; q.push(start);\nvisited[start] = true;\nwhile (!q.empty()) {\n    int u = q.front(); q.pop();\n    for (int v : adj[u]) if (!visited[v]) { visited[v] = true; q.push(v); }\n}",
+            "java": "Queue<Integer> q = new ArrayDeque<>(); q.add(start);\nvisited[start] = true;\nwhile (!q.isEmpty()) {\n    int u = q.poll();\n    for (int v : adj.get(u)) if (!visited[v]) { visited[v] = true; q.add(v); }\n}"
+        },
+        "common_mistakes": ["Marking visited on pop instead of push (causes duplicate queue entries)"],
+        "complexity_notes": "Time: O(V + E), Space: O(V).",
+        "related_patterns": ["dfs", "shortest-path", "topological-sort"],
+    },
+    {
+        "slug": "dfs",
+        "name": "Depth-First Search (DFS)",
+        "summary": "Explore as deep as possible along each branch before backtracking; ideal for connectivity, cycles, and tree subproblems.",
+        "when_to_use": "Connected components, cycle detection, tree height/diameter, flood fill, path existence.",
+        "how_to_recognise": ["Explore all reachable nodes", "Tree/graph recursive property", "Island counting"],
+        "typical_clues": ["number of islands", "connected components", "path sum", "cycle in graph"],
+        "templates": {
+            "python": "def dfs(u, visited):\n    visited.add(u)\n    for v in adj[u]:\n        if v not in visited:\n            dfs(v, visited)",
+            "cpp": "void dfs(int u, vector<bool>& vis) {\n    vis[u] = true;\n    for (int v : adj[u]) if (!vis[v]) dfs(v, vis);\n}",
+            "java": "void dfs(int u, boolean[] vis) {\n    vis[u] = true;\n    for (int v : adj.get(u)) if (!vis[v]) dfs(v, vis);\n}"
+        },
+        "common_mistakes": ["Stack overflow on deep graphs (10^5 nodes) without iterative stack"],
+        "complexity_notes": "Time: O(V + E), Space: O(V) recursion stack.",
+        "related_patterns": ["bfs", "backtracking", "topological-sort"],
+    },
+    {
+        "slug": "backtracking",
+        "name": "Backtracking",
+        "summary": "Systematically build candidate solutions step-by-step and undo choices ('backtrack') when a branch cannot succeed.",
+        "when_to_use": "Generating all subsets, permutations, combinations, or solving constraint puzzles (N-Queens, Sudoku).",
+        "how_to_recognise": ["Return ALL valid combinations/permutations", "Small input size (n <= 20)"],
+        "typical_clues": ["all subsets", "all permutations", "combination sum", "n-queens"],
+        "templates": {
+            "python": "def backtrack(start, path):\n    res.append(path[:])\n    for i in range(start, len(nums)):\n        path.append(nums[i])\n        backtrack(i + 1, path)\n        path.pop()",
+            "cpp": "void backtrack(int start, vector<int>& path) {\n    res.push_back(path);\n    for (int i = start; i < n; ++i) {\n        path.push_back(nums[i]);\n        backtrack(i + 1, path);\n        path.pop_back();\n    }\n}",
+            "java": "void backtrack(int start, List<Integer> path) {\n    res.add(new ArrayList<>(path));\n    for (int i = start; i < nums.length; i++) {\n        path.add(nums[i]);\n        backtrack(i + 1, path);\n        path.remove(path.size() - 1);\n    }\n}"
+        },
+        "common_mistakes": ["Appending reference to path instead of a copy path[:]"],
+        "complexity_notes": "Time: Exponential O(2^n) or O(n!).",
+        "related_patterns": ["dfs", "dynamic-programming"],
+    },
+    {
+        "slug": "greedy",
+        "name": "Greedy Choice",
+        "summary": "Make the locally optimal choice at each step when an exchange argument guarantees it leads to a global optimum.",
+        "when_to_use": "Interval scheduling, jump game, Huffman coding, fractional knapsack.",
+        "how_to_recognise": ["Sorting by end time / ratio / value unlocks a single pass", "Local best never hurts future options"],
+        "typical_clues": ["maximum non-overlapping intervals", "minimum jumps", "assign cookies"],
+        "templates": {
+            "python": "intervals.sort(key=lambda x: x[1])\ncount, end = 0, float('-inf')\nfor s, e in intervals:\n    if s >= end:\n        count += 1\n        end = e",
+            "cpp": "sort(intervals.begin(), intervals.end(), [](auto& a, auto& b){ return a[1] < b[1]; });\nint count = 0, end = INT_MIN;\nfor (auto& iv : intervals) if (iv[0] >= end) { count++; end = iv[1]; }",
+            "java": "Arrays.sort(intervals, (a, b) -> Integer.compare(a[1], b[1]));\nint count = 0, end = Integer.MIN_VALUE;\nfor (int[] iv : intervals) if (iv[0] >= end) { count++; end = iv[1]; }"
+        },
+        "common_mistakes": ["Assuming greedy works without checking counterexamples (e.g., 0/1 Knapsack needs DP)"],
+        "complexity_notes": "Time: Usually O(n log n) due to sorting.",
+        "related_patterns": ["interval-merging", "dynamic-programming"],
+    },
+    {
+        "slug": "dynamic-programming",
+        "name": "Dynamic Programming",
+        "summary": "Break problems with overlapping subproblems and optimal substructure into states, transitions, and base cases.",
+        "when_to_use": "Counting ways, min/max cost over choices where greedy fails.",
+        "how_to_recognise": ["'Number of ways', 'Minimum/Maximum cost'", "Choices at each index affect future choices", "Recursion repeats same (i, state) pairs"],
+        "typical_clues": ["climbing stairs", "knapsack", "longest common subsequence", "coin change"],
+        "templates": {
+            "python": "dp = [0] * (n + 1)\ndp[0] = 1\nfor i in range(1, n + 1):\n    dp[i] = dp[i - 1] + (dp[i - 2] if i >= 2 else 0)",
+            "cpp": "vector<int> dp(n + 1, 0);\ndp[0] = 1;\nfor (int i = 1; i <= n; ++i) dp[i] = dp[i-1] + (i >= 2 ? dp[i-2] : 0);",
+            "java": "int[] dp = new int[n + 1];\ndp[0] = 1;\nfor (int i = 1; i <= n; i++) dp[i] = dp[i-1] + (i >= 2 ? dp[i-2] : 0);"
+        },
+        "common_mistakes": ["Wrong base case initialization", "Iterating in wrong order in space-optimized 1D DP"],
+        "complexity_notes": "Time: States x Transitions per state.",
+        "related_patterns": ["backtracking", "greedy"],
+    },
+    {
+        "slug": "topological-sort",
+        "name": "Topological Sort (Kahn's)",
+        "summary": "Linear ordering of a Directed Acyclic Graph (DAG) where every directed edge u -> v has u before v.",
+        "when_to_use": "Course prerequisites, build dependencies, task scheduling, cycle detection in directed graphs.",
+        "how_to_recognise": ["Dependencies / prerequisites between tasks", "Directed graph ordering"],
+        "typical_clues": ["course schedule", "prerequisites", "build order", "alien dictionary"],
+        "templates": {
+            "python": "from collections import deque\nq = deque([i for i in range(n) if indeg[i] == 0])\norder = []\nwhile q:\n    u = q.popleft()\n    order.append(u)\n    for v in adj[u]:\n        indeg[v] -= 1\n        if indeg[v] == 0: q.append(v)",
+            "cpp": "queue<int> q;\nfor (int i = 0; i < n; ++i) if (indeg[i] == 0) q.push(i);\nwhile (!q.empty()) { int u = q.front(); q.pop(); order.push_back(u); for (int v : adj[u]) if (--indeg[v] == 0) q.push(v); }",
+            "java": "Queue<Integer> q = new ArrayDeque<>();\nfor (int i = 0; i < n; i++) if (indeg[i] == 0) q.add(i);\nwhile (!q.isEmpty()) { int u = q.poll(); order.add(u); for (int v : adj.get(u)) if (--indeg[v] == 0) q.add(v); }"
+        },
+        "common_mistakes": ["Forgetting to check len(order) == n to detect cycles"],
+        "complexity_notes": "Time: O(V + E), Space: O(V + E).",
+        "related_patterns": ["bfs", "dfs"],
+    },
+    {
+        "slug": "union-find",
+        "name": "Disjoint Set Union (Union-Find)",
+        "summary": "Track dynamic connected components with near-O(1) find and union using path compression and union by rank.",
+        "when_to_use": "Dynamic connectivity, Kruskal's MST, redundant connection, accounts merge.",
+        "how_to_recognise": ["Merging groups/sets dynamically", "Undirected cycle detection while adding edges"],
+        "typical_clues": ["connected components", "redundant edge", "provinces", "accounts merge"],
+        "templates": {
+            "python": "parent = list(range(n))\ndef find(x):\n    while parent[x] != x:\n        parent[x] = parent[parent[x]]\n        x = parent[x]\n    return x\ndef union(a, b):\n    ra, rb = find(a), find(b)\n    if ra == rb: return False\n    parent[rb] = ra\n    return True",
+            "cpp": "int find(int x) { return parent[x] == x ? x : parent[x] = find(parent[x]); }",
+            "java": "int find(int x) { return parent[x] == x ? x : (parent[x] = find(parent[x])); }"
+        },
+        "common_mistakes": ["Missing path compression or union by rank"],
+        "complexity_notes": "Time: O(alpha(n)) amortized per operation.",
+        "related_patterns": ["dfs", "shortest-path"],
+    },
+    {
+        "slug": "shortest-path",
+        "name": "Shortest Path (Dijkstra)",
+        "summary": "Use a min-heap priority queue to greedily finalize shortest distances from a source in graphs with non-negative weights.",
+        "when_to_use": "Weighted graphs with non-negative edge weights.",
+        "how_to_recognise": ["Weighted edges >= 0", "Minimum cost/time path between nodes"],
+        "typical_clues": ["network delay", "cheapest path", "minimum effort path"],
+        "templates": {
+            "python": "import heapq\ndist = [float('inf')] * n\ndist[src] = 0\npq = [(0, src)]\nwhile pq:\n    d, u = heapq.heappop(pq)\n    if d > dist[u]: continue\n    for v, w in adj[u]:\n        if d + w < dist[v]:\n            dist[v] = d + w\n            heapq.heappush(pq, (dist[v], v))",
+            "cpp": "priority_queue<pair<int,int>, vector<pair<int,int>>, greater<>> pq;\ndist[src] = 0; pq.push({0, src});",
+            "java": "PriorityQueue<int[]> pq = new PriorityQueue<>(Comparator.comparingInt(a -> a[0]));\ndist[src] = 0; pq.add(new int[]{0, src});"
+        },
+        "common_mistakes": ["Using Dijkstra with negative edge weights (use Bellman-Ford instead)", "Forgetting `if d > dist[u]: continue`"],
+        "complexity_notes": "Time: O((V + E) log V), Space: O(V + E).",
+        "related_patterns": ["bfs", "union-find"],
+    },
+    {
+        "slug": "trie",
+        "name": "Trie (Prefix Tree)",
+        "summary": "Tree where each edge represents a character, enabling O(L) prefix search and autocomplete.",
+        "when_to_use": "Prefix matching, word dictionary, XOR maximization with binary trie.",
+        "how_to_recognise": ["Prefix queries across many strings", "Word search II", "Maximum XOR pair"],
+        "typical_clues": ["startsWith", "autocomplete", "word dictionary", "maximum XOR"],
+        "templates": {
+            "python": "class TrieNode:\n    def __init__(self):\n        self.children = {}\n        self.is_end = False",
+            "cpp": "struct TrieNode { TrieNode* children[26]{}; bool isEnd = false; };",
+            "java": "class TrieNode { TrieNode[] children = new TrieNode[26]; boolean isEnd = false; }"
+        },
+        "common_mistakes": ["Forgetting to mark end-of-word distinct from prefix"],
+        "complexity_notes": "Time: O(L) per insert/search where L is word length.",
+        "related_patterns": ["dfs", "backtracking"],
+    },
+    {
+        "slug": "interval-merging",
+        "name": "Interval Merging",
+        "summary": "Sort intervals by start time and merge overlapping ranges in a single linear pass.",
+        "when_to_use": "Overlapping meetings, calendar blocks, merging ranges.",
+        "how_to_recognise": ["Pairs of [start, end]", "Merge, insert, or count overlapping intervals"],
+        "typical_clues": ["merge intervals", "meeting rooms", "insert interval"],
+        "templates": {
+            "python": "intervals.sort(key=lambda x: x[0])\nmerged = [intervals[0]]\nfor s, e in intervals[1:]:\n    if s <= merged[-1][1]:\n        merged[-1][1] = max(merged[-1][1], e)\n    else:\n        merged.append([s, e])",
+            "cpp": "sort(iv.begin(), iv.end());\nvector<vector<int>> res{iv[0]};\nfor (int i = 1; i < iv.size(); ++i) {\n    if (iv[i][0] <= res.back()[1]) res.back()[1] = max(res.back()[1], iv[i][1]);\n    else res.push_back(iv[i]);\n}",
+            "java": "Arrays.sort(iv, Comparator.comparingInt(a -> a[0]));"
+        },
+        "common_mistakes": ["Not updating end with max(prev_end, curr_end) when one interval is inside another"],
+        "complexity_notes": "Time: O(n log n), Space: O(n).",
+        "related_patterns": ["greedy", "two-pointers"],
+    },
+]

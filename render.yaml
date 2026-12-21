@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: dsasaathi-backend
+    runtime: docker
+    rootDir: backend
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: EXECUTOR_MODE
+        value: local_worker
+      - key: AI_PROVIDER
+        value: fallback
+      - key: DATABASE_URL
+        fromDatabase:
+          name: dsasaathi-db
+          property: connectionString
+
+  - type: pserv
+    name: dsasaathi-executor
+    runtime: docker
+    rootDir: executor
+    envVars:
+      - key: EXECUTOR_SHARED_SECRET
+        sync: false
+
+databases:
+  - name: dsasaathi-db
+    plan: free
