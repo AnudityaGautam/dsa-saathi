@@ -1,4 +1,4 @@
-from app.models.user import User, UserProfile, DailyActivity, Achievement, UserAchievement
+from app.models.user import User, UserProfile, DailyActivity, Achievement, UserAchievement, EmailOTP
 from app.models.question import (
     Topic,
     Pattern,
@@ -32,6 +32,7 @@ __all__ = [
     "DailyActivity",
     "Achievement",
     "UserAchievement",
+    "EmailOTP",
     "Topic",
     "Pattern",
     "ContentSource",

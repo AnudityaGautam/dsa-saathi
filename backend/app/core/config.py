@@ -30,6 +30,12 @@ class Settings(BaseSettings):
     OLLAMA_MODEL: str = "llama3.1"
     AI_DAILY_QUOTA: int = 50
 
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM: str = ""
+
     @property
     def cors_origins_list(self) -> List[str]:
         return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]

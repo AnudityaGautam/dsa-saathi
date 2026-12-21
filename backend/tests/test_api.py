@@ -111,3 +111,13 @@ def test_admin_rbac():
     r_ok = client.get("/api/v1/admin/quality-report", headers=a_headers)
     assert r_ok.status_code == 200
     assert r_ok.json()["verified_count"] >= 20
+
+
+def test_gmail_otp_flow():
+    send_res = client.post("/api/v1/auth/send-otp", json={"email": "otp_student@gmail.com"})
+    assert send_res.status_code == 200
+    dev_code = send_res.json().get("dev_code")
+    if dev_code:
+        ver = client.post("/api/v1/auth/verify-otp", json={"email": "otp_student@gmail.com", "code": dev_code})
+        assert ver.status_code == 200
+        assert "access_token" in ver.json()
