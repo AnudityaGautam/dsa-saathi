@@ -77,6 +77,7 @@ async def ai_assist(
         "skill_level": profile.experience_level if profile else "beginner",
         "question_hints": um.get("hints", []),
         "analogy": um.get("analogy", ""),
+        "beginner_explanation": um.get("beginner_explanation", ""),
         "pattern_tags": q.pattern_tags or [],
     }
 

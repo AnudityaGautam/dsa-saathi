@@ -126,10 +126,26 @@ def _fallback_response(action: str, context: Dict[str, Any], user_message: str) 
         pat_text = ", ".join(patterns) if patterns else "hashing / two pointers / prefix sums"
         return f"{header}Look for nested loops or repeated scans in your `{lang}` code. Can you trade a small amount of extra space (or sorting) using **{pat_text}** to eliminate the inner loop?"
 
+    msg_lower = user_message.lower()
+    beginner_exp = context.get("beginner_explanation", "")
+    if any(k in msg_lower for k in ("understand", "explain", "confused", "what", "how", "start", "stuck")):
+        parts = [f"{header}**Let's break down {q_title} simply:**"]
+        if analogy:
+            parts.append(f"**Real-Life Analogy:** {analogy}")
+        if beginner_exp:
+            parts.append(f"**Core Idea:** {beginner_exp}")
+        if patterns:
+            parts.append(f"**Pattern to Spot:** {', '.join(patterns)}")
+        if hints:
+            parts.append(f"**First Step Hint:** {hints[0]}")
+        parts.append("Open **Understand Mode** tab above for the interactive step-by-step dry run!")
+        return "\n\n".join(parts)
+
     return (
-        f"{header}I received your question about **{q_title}**: *\"{user_message}\"*\n\n"
-        "Tip: Configure `GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, or `OLLAMA_BASE_URL` in `backend/.env` to enable full conversational LLM mentoring, "
-        "or use **Understand Mode** stages 1–10 for guided intuition, line-by-line breakdowns, and interactive dry runs."
+        f"{header}About **{q_title}** (*\"{user_message}\"*):\n\n"
+        + (f"**Core Idea:** {beginner_exp}\n\n" if beginner_exp else "")
+        + (f"**Hint:** {hints[0]}\n\n" if hints else "")
+        + "Use the quick buttons above (**Give me a hint**, **Explain like a beginner**, **Explain my mistake**) or configure a valid `AIza...` `GEMINI_API_KEY` for full conversational AI."
     )
 
 async def generate_saathi_response(
